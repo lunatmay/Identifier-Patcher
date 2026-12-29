@@ -1,10 +1,10 @@
 # Identifier-Patcher
 
-基于底层 Binder 拦截的 TEE 硬件密钥认证参数重写模块。基于 [TEESimulator](https://www.google.com/search?q=https://github.com/jingmatrix/TEESimulator) 修改而来，原作者: [JingMatrix](https://github.com/JingMatrix)。
+基于底层 Binder 拦截的 TEE 硬件密钥认证参数重写模块。基于 [TEESimulator](https://github.com/JingMatrix/TEESimulator) 修改而来，原作者: [JingMatrix](https://github.com/JingMatrix)。
 
 ## 项目简介
 
-Identifier-Patcher 是一个专为 Android 设备设计的 Magisk / KernelSU / APatch 模块。其主要用于解决跨区域刷机（例如基于国行底层硬件运行 EEA 或国际版固件），并[伪装 BitLocker 已锁定状态](https://github.com/StevenWin818/GBL_Root_HyperCanoe)时，由于操作系统属性与底层硬件安全区（RPMB/Fuses）硬编码信息不匹配，导致的硬件支持密钥证明失败（Keystore Error -66: `CANNOT_ATTEST_IDS`）问题。
+Identifier-Patcher 是一个专为 Android 设备设计的 Magisk / KernelSU / APatch 模块。其主要用于解决跨区域刷机（例如基于国行底层硬件运行 EEA 或国际版固件），并[伪装 Bootloader 已锁定状态](https://github.com/StevenWin818/GBL_Root_HyperCanoe)时，由于操作系统属性与底层硬件安全区（RPMB/Fuses）硬编码信息不匹配，导致的硬件支持密钥证明失败（Keystore Error -66: `CANNOT_ATTEST_IDS`）问题。
 
 与传统的依赖软件模拟或泄漏 Keybox 的方案不同，本模块作为运行在内核 `/dev/binder` 层级的守护进程，在 Android 框架层与底层物理 TEE（可信执行环境）的通信链路中充当拦截器。它通过动态修改传往 KeyMint / Keymaster HAL 的设备标识参数，强制底层硬件 TEE 签发包含正确物理设备指纹的合法证明证书，从而完美通过 Google 密钥认证（`Key Attestation`）校验。
 
@@ -17,7 +17,7 @@ Identifier-Patcher 是一个专为 Android 设备设计的 Magisk / KernelSU / A
 
 ## 配置与使用
 
-模块刷入并重启设备后，配置文件位于 `/data/adb/modules/identifier_patcher/` 目录下（具体路径视您的 Root 管理器而定）。
+模块刷入并重启设备后，配置文件位于 `/data/adb/identifier_patcher/` 目录下。
 
 ### 1. 目标应用配置 (`target.txt`)
 该文件用于控制模块对哪些发起 Keystore 请求的应用程序生效。
@@ -38,4 +38,4 @@ ATTESTATION_ID_MANUFACTURER=Xiaomi
 
 本项目基于 [GNU General Public License v3.0 (GPL-3.0)](https://www.gnu.org/licenses/gpl-3.0.en.html) 协议开源。
 
-本项目底层的 Binder 通信拦截框架、C++ 注入逻辑以及核心的基础类结构，派生并修改自开源项目 [TEESimulator](https://www.google.com/search?q=https://github.com/jingmatrix/TEESimulator) (原作者: [JingMatrix](https://github.com/JingMatrix))。在此对原作者及开源社区的卓越贡献表示诚挚的感谢。
+本项目底层的 Binder 通信拦截框架、C++ 注入逻辑以及核心的基础类结构，派生并修改自开源项目 [TEESimulator](https://github.com/JingMatrix/TEESimulator) (原作者: [JingMatrix](https://github.com/JingMatrix))。在此对原作者及开源社区的卓越贡献表示诚挚的感谢。
